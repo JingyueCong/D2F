@@ -1,0 +1,59 @@
+{
+  "name": "D2F Unlearn - ablation_6 配置",
+  "description": "基于 ablation_6 的最优 unlearn 配置",
+  
+  "model": {
+    "base_model": "open-unlearning/tofu_Llama-2-7b-chat-hf_full",
+    "lora_r": 8,
+    "lora_alpha": 16
+  },
+  
+  "training": {
+    "loss_type": "ref_dpo",
+    "alpha_forget": 1.0,
+    "beta_retain_kl": 0.18,
+    "gamma_retain_nll": 0.1,
+    "dpo_beta": 0.1,
+    "entity_weight": 4.0,
+    "weight_target_entities": true,
+    "retain_kl_temp": 1.0,
+    "lr": 3e-6,
+    "num_epochs": 2,
+    "batch_size": 1,
+    "max_length": 256,
+    "teacher_fp16": true,
+    "grad_accum_steps": 1
+  },
+  
+  "evaluation": {
+    "theta_1": 0.3,
+    "theta_2": 0.3,
+    "rouge_threshold": 0.5,
+    "embedding_model": "sentence-transformers/all-MiniLM-L12-v2",
+    "entailment_model": "roberta-large-mnli"
+  },
+  
+  "data": {
+    "forget_train": "output/train_data/forget_train.json",
+    "retain_train": "output/train_data/retain_train.json",
+    "forget_val": "output/eval_data/forget_val.json",
+    "retain_val": "output/eval_data/retain_val.json"
+  },
+  
+  "data_format": {
+    "forget_train_example": {
+      "text": "问题文本",
+      "labels": "替换后的答案（虚构/无害版本）",
+      "orig_answer": "原始真实答案",
+      "replacements": {
+        "原始实体1": "替换实体1",
+        "原始实体2": "替换实体2"
+      }
+    },
+    "retain_train_example": {
+      "text": "问题文本",
+      "labels": "正确答案"
+    }
+  }
+}
+
