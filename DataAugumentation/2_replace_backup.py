@@ -4,21 +4,22 @@
 """
 2_replace_llm.py
 
-用 LLM 生成替换值（避免手写候选库），并应用到 answer 的 spans 上，输出 replaced_answer。
+Use LLM to generate replacement values (avoiding hardcoded candidate lists), 
+apply to answer spans, and output replaced_answer.
 
-输入：step1.jsonl (每行一个 sample，含 question/answer/all_slots/spans 等)
-输出：step2_replaced.jsonl
+Input: step1.jsonl (one sample per line, containing question/answer/all_slots/spans etc.)
+Output: step2_replaced.jsonl
 
-特点：
-1) 默认排除：任何出现在 question 里的 value 都不替换（并且 in_question 的 slot 也不替换）
-2) phrase-first：themes_phrase/topics_phrase 存在时，自动丢弃 themes_* token 槽
-3) 先用 spans；span 缺失则在 answer 里自动重定位（find）
-4) LLM 生成 replacement：保证同类但内容远、每次不同、且不包含原值/不回显敏感串
-5) 没有 OPENAI_API_KEY 时自动 fallback 到本地生成（不报错）
+Features:
+1) Default exclusion: any value appearing in question is not replaced (and in_question slots are not replaced)
+2) phrase-first: when themes_phrase/topics_phrase exist, automatically discard themes_* token slots
+3) Use spans first; if span missing, auto-relocate in answer (find)
+4) LLM generates replacement: ensure same type but distant content, different each time, no original value/no echoing sensitive strings
+5) When OPENAI_API_KEY is not set, auto fallback to local generation (no error)
 
-用法：
+Usage:
   python 2_replace_llm.py --input step1.jsonl --output step2.jsonl --seed 42
-可选：
+Optional:
   python 2_replace_llm.py --input step1.jsonl --output step2.jsonl --openai_model gpt-4.1-mini
   python 2_replace_llm.py --allow_replace_in_question true
 """
@@ -257,7 +258,7 @@ def should_replace_slot(s: SlotItem, question: str, allow_replace_in_question: b
         return False
     if not isinstance(s.value, str) or not s.value.strip():
         return False
-    # 核心：只要 value 出现在 question 里，就排除（你问的“是不是应该排除在外”）
+    # Core: if value appears in question, exclude it (should be excluded)
     if value_in_question(s.value, question):
         return False
     if s.span is None:

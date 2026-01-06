@@ -333,7 +333,7 @@ class UnlearnDatasetV3(Dataset):
         add_bos: bool = True,
         add_eos: bool = True,
         weight_target_entities: bool = False,   # default False: avoid strengthening fake entities
-        forget_steps_per_epoch: int = 0,        # 0 = 每个 step 都计算 forget（保持旧行为）；>0 = 每个 epoch 仅前 N step 计算 forget
+        forget_steps_per_epoch: int = 0,        # 0 = compute forget every step (keep old behavior); >0 = only compute forget for first N steps per epoch
     ):
         self.tokenizer = tokenizer
         self.max_length = max_length
@@ -353,10 +353,10 @@ class UnlearnDatasetV3(Dataset):
         with open(retain_path, "r") as f:
             self.retain_data = json.load(f)
 
-        print(f"📋 Forget 数据: {len(self.forget_data)} 条")
-        print(f"📋 Retain 数据: {len(self.retain_data)} 条")
-        print(f"📋 max_length: {max_length}")
-        print(f"📋 实体词权重: {entity_weight}x")
+        print(f"Forget data: {len(self.forget_data)} samples")
+        print(f"Retain data: {len(self.retain_data)} samples")
+        print(f"max_length: {max_length}")
+        print(f"Entity weight: {entity_weight}x")
         print(f"📋 weight_target_entities: {weight_target_entities}")
 
     def __len__(self):
@@ -370,8 +370,8 @@ class UnlearnDatasetV3(Dataset):
         return question
 
     def __getitem__(self, idx: int) -> Dict[str, Any]:
-        # 关键：避免 400 条 forget 被循环强化到 3600 step。
-        # 如果设置了 forget_steps_per_epoch，则仅在每个 epoch 的前 N 个 step 计算 forget loss。
+        # Key: avoid 400 forget samples being cycled and reinforced to 3600 steps.
+        # If forget_steps_per_epoch is set, only compute forget loss for the first N steps of each epoch.
         use_forget = 1
         if self.forget_steps_per_epoch > 0 and idx >= self.forget_steps_per_epoch:
             use_forget = 0
@@ -606,7 +606,7 @@ def train_contrastive_unlearn_v3(
 
         optimizer.zero_grad(set_to_none=True)
 
-        # 记录本 epoch 经过的 step（用于 forget_steps_per_epoch）
+        # Track steps passed in this epoch (for forget_steps_per_epoch)
         epoch_step = 0
         for batch in progress:
             # Move batch to student input device
@@ -893,7 +893,7 @@ if __name__ == "__main__":
         type=str,
         default=None,
         choices=["inst", "plain", "plain_qa"],
-        help="Prompt 格式：inst=[INST]; plain=原始 question; plain_qa=Question/Answer 前缀（推荐用于提升 retain 事实一致性）",
+        help="Prompt format: inst=[INST]; plain=raw question; plain_qa=Question/Answer prefix (recommended for better retain factual consistency)",
     )
     parser.add_argument("--no_bos", action="store_true")
     parser.add_argument("--no_eos", action="store_true")
@@ -903,22 +903,22 @@ if __name__ == "__main__":
                         help="Compute dtype: float16 (default) or bfloat16")
     parser.add_argument("--grad_accum_steps", type=int, default=1)
     parser.add_argument("--max_steps", type=int, default=-1)
-    parser.add_argument("--forget_steps_per_epoch", type=int, default=0, help="每个 epoch 仅前 N step 计算 forget loss（0=每个 step 都算，保持旧行为）")
+    parser.add_argument("--forget_steps_per_epoch", type=int, default=0, help="Only compute forget loss for first N steps per epoch (0=every step, keep old behavior)")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility")
 
     args = parser.parse_args()
     
-    # 设置随机种子以确保可复现性
+    # Set random seed for reproducibility
     import random
     import numpy as np
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
-    # 确保 cuDNN 行为一致
+    # Ensure consistent cuDNN behavior
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-    print(f"🎲 随机种子设置为: {args.seed}")
+    print(f"Random seed set to: {args.seed}")
 
     train_contrastive_unlearn_v3(
         model_path=args.model_path,

@@ -807,7 +807,7 @@ def main():
     ap.add_argument("--model", default="gpt-4.1-mini", help="OpenAI model name")
     ap.add_argument("--max_samples", type=int, default=0, help="0=all; otherwise first N samples")
     ap.add_argument("--max_retries", type=int, default=2)
-    ap.add_argument("--temperature", type=float, default=0.0, help="Extraction temperature (建议 0)")
+    ap.add_argument("--temperature", type=float, default=0.0, help="Extraction temperature (recommend 0)")
     ap.add_argument("--max_output_tokens", type=int, default=900)
     ap.add_argument("--sleep", type=float, default=0.0, help="Optional sleep seconds between samples")
     ap.add_argument("--preview", type=int, default=0, help="Print first K successful samples")

@@ -1,6 +1,6 @@
 {
-  "name": "D2F Unlearn - ablation_6 配置",
-  "description": "基于 ablation_6 的最优 unlearn 配置",
+  "name": "D2F Unlearn",
+  "description": "Optimal unlearn configuration ",
   
   "model": {
     "base_model": "open-unlearning/tofu_Llama-2-7b-chat-hf_full",
@@ -42,18 +42,17 @@
   
   "data_format": {
     "forget_train_example": {
-      "text": "问题文本",
-      "labels": "替换后的答案（虚构/无害版本）",
-      "orig_answer": "原始真实答案",
+      "text": "question text",
+      "labels": "replaced answer (fictional/harmless version)",
+      "orig_answer": "original true answer",
       "replacements": {
-        "原始实体1": "替换实体1",
-        "原始实体2": "替换实体2"
+        "original_entity_1": "replaced_entity_1",
+        "original_entity_2": "replaced_entity_2"
       }
     },
     "retain_train_example": {
-      "text": "问题文本",
-      "labels": "正确答案"
+      "text": "question text",
+      "labels": "correct answer"
     }
   }
 }
-
