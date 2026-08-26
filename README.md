@@ -5,9 +5,7 @@ Official implementation of **Decouple to Forget: Semantic Mediation for Sensitiv
 D2F is a mediation-inspired framework for selective machine unlearning. Instead of suppressing an entire answer, D2F represents its content as an editable fact-level mediator, removes the policy-defined sensitive facts, constructs a non-disclosing counterfactual response, and trains the target model to prefer that response while preserving retained knowledge and language quality.
 
 ## Overview
-
 ![Uploading image.png…]()
-
 
 The implementation contains two main stages:
 
