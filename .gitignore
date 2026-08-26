@@ -39,14 +39,16 @@ env/
 
 # Model outputs (large files)
 Unlearn/output/model/
+Unlearn/output/eval_results/
+artifacts/
 *.safetensors
 *.bin
 *.pt
 *.pth
 *.ckpt
 
-# Training logs (optional, uncomment to exclude)
-# *.log
+# Training logs
+*.log
 
 # Temporary files
 *.tmp
@@ -56,4 +58,3 @@ Unlearn/output/model/
 .env
 .env.local
 secrets.json
-

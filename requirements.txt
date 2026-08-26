@@ -1,0 +1,10 @@
+torch
+transformers
+peft
+bitsandbytes
+sentence-transformers
+rouge-score
+spacy
+numpy
+tqdm
+openai>=1.0

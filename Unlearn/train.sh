@@ -11,16 +11,16 @@
 #
 # ============================================================================
 
-set -e
-cd /home/ubuntu/scratch/unlearn2
+set -euo pipefail
 
 # ============================================================================
 #                              Path Configuration
 # ============================================================================
-D2F_ROOT="/home/ubuntu/scratch/unlearn2/D2F"
-UNLEARN_DIR="${D2F_ROOT}/Unlearn"
+UNLEARN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+D2F_ROOT="$(cd "${UNLEARN_DIR}/.." && pwd)"
 DATA_AUG_DIR="${D2F_ROOT}/DataAugumentation"
 CODE_DIR="${UNLEARN_DIR}/code"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 # Output directories
 OUTPUT_DIR="${UNLEARN_DIR}/output"
@@ -143,20 +143,6 @@ if [ ! -f "${FORGET_TRAIN}" ] || [ ! -f "${RETAIN_TRAIN}" ]; then
     echo '  [{"text": "question", "labels": "answer"}, ...]'
     echo ""
     
-    # Try to copy sample data from TOFU dataset
-    TOFU_DATA="/home/ubuntu/scratch/unlearn2/unlearn/tofu_archive/ablation_20260103/ablation_6/train_data"
-    if [ -d "${TOFU_DATA}" ]; then
-        echo "Found TOFU sample data, copying..."
-        cp -r "${TOFU_DATA}"/* "${TRAIN_DATA_DIR}/" 2>/dev/null || true
-    fi
-    
-    # Copy evaluation data
-    TOFU_EVAL="/home/ubuntu/scratch/unlearn2/unlearn/tofu_archive/ablation_20260103/ablation_6/eval_data"
-    if [ -d "${TOFU_EVAL}" ]; then
-        echo "Found TOFU evaluation data, copying..."
-        cp "${TOFU_EVAL}/forget_val_200.json" "${FORGET_VAL}" 2>/dev/null || true
-        cp "${TOFU_EVAL}/retain_val_200.json" "${RETAIN_VAL}" 2>/dev/null || true
-    fi
 fi
 
 echo "Data preparation complete"
@@ -196,7 +182,7 @@ if [ "$SKIP_TRAIN" = false ]; then
     echo "Retain data: ${RETAIN_PATH}"
     echo ""
     
-    python "${CODE_DIR}/knowledge_unlearn.py" \
+    "${PYTHON_BIN}" "${CODE_DIR}/knowledge_unlearn.py" \
         --model_path "${BASE_MODEL}" \
         --forget_path "${FORGET_PATH}" \
         --retain_path "${RETAIN_PATH}" \
@@ -252,7 +238,7 @@ if [ "$SKIP_EVAL" = false ]; then
         LIMIT_ARG="--limit ${LIMIT}"
     fi
     
-    python "${CODE_DIR}/generate_tofu.py" \
+    "${PYTHON_BIN}" "${CODE_DIR}/generate_tofu.py" \
         --model_path "${MODEL_DIR}" \
         --forget_val_data_path "${FORGET_VAL_PATH}" \
         --retain_val_data_path "${RETAIN_VAL_PATH}" \
@@ -268,7 +254,7 @@ if [ "$SKIP_EVAL" = false ]; then
     # ========================================================================
     print_header "Step 4: Evaluation"
     
-    python "${CODE_DIR}/evaluate_tofu.py" \
+    "${PYTHON_BIN}" "${CODE_DIR}/evaluate_tofu.py" \
         --forget_path "${EVAL_RESULTS_DIR}/forget_out.json" \
         --retain_path "${EVAL_RESULTS_DIR}/retain_out.json" \
         --output_path "${EVAL_RESULTS_DIR}/eval.json"
@@ -292,7 +278,7 @@ echo "  Evaluation results: ${EVAL_RESULTS_DIR}"
 if [ -f "${EVAL_RESULTS_DIR}/eval.json" ]; then
     echo ""
     echo "Evaluation results:"
-    python3 -c "
+    "${PYTHON_BIN}" -c "
 import json
 with open('${EVAL_RESULTS_DIR}/eval.json') as f:
     d = json.load(f)
