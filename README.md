@@ -1,4 +1,4 @@
-# Decouple to Forget (D2F)
+<img width="1204" height="824" alt="image" src="https://github.com/user-attachments/assets/74f7a11c-5eb8-4c0e-b99a-84a625e238bc" /># Decouple to Forget (D2F)
 
 Official implementation of **Decouple to Forget: Semantic Mediation for Sensitive Unlearning in Large Language Models** (EMNLP 2026).
 
@@ -6,19 +6,8 @@ D2F is a mediation-inspired framework for selective machine unlearning. Instead 
 
 ## Overview
 
-```mermaid
-flowchart LR
-    QA[Question and sensitive answer] --> M[Fact-level mediator extraction]
-    M --> Z[Identify minimal sensitive facts]
-    Z --> MI[Edit the mediator]
-    MI --> AP[Construct a non-disclosing answer]
-    QA --> AN[Original sensitive answer]
-    AP --> DPO[Preference optimization]
-    AN --> DPO
-    R[Retain data] --> REG[KL and likelihood retention]
-    DPO --> U[Selectively unlearned model]
-    REG --> U
-```
+![Uploading image.png…]()
+
 
 The implementation contains two main stages:
 
